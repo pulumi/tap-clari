@@ -1,0 +1,65 @@
+send_anonymous_usage_stats: true
+project_id: "tap-clari"
+default_environment: test
+requires_meltano: ">=4.0"
+environments:
+- name: test
+plugins:
+  extractors:
+  - name: "tap-clari"
+    namespace: "tap_clari"
+    pip_url: -e .
+    capabilities:
+    - state
+    - catalog
+    - discover
+    - about
+    - stream-maps
+    - structured-logging
+
+    settings:
+    - name: api_key
+      kind: password
+      label: API Key
+      description: Clari API key (sent as 'apikey' header)
+      sensitive: true
+
+    - name: forecast_ids
+      kind: array
+      label: Forecast IDs
+      description: Forecast tab IDs to export from Clari
+
+    - name: time_period
+      kind: string
+      label: Time Period
+      description: "Time period for forecast export, e.g. '2025_Q1'"
+
+    - name: types_to_export
+      kind: array
+      label: Types to Export
+      description: "Subset of export types: forecast, quota, forecast_updated, adjustment, crm_total, crm_closed"
+
+    - name: currency
+      kind: string
+      label: Currency
+      description: ISO currency code for export values
+
+    - name: export_poll_interval
+      kind: integer
+      label: Export Poll Interval
+      description: Seconds between export job status poll attempts
+      value: 10
+
+    - name: export_poll_max_attempts
+      kind: integer
+      label: Export Poll Max Attempts
+      description: Maximum number of poll attempts before timeout
+      value: 120
+
+    settings_group_validation:
+    - [api_key, forecast_ids]
+
+  loaders:
+  - name: target-jsonl
+    variant: andyh1203
+    pip_url: target-jsonl
